@@ -6,9 +6,32 @@
 
 ---
 
-## Purpose
+Terraform atom that attaches a set of IAM users to an existing IAM group, with a consistent tf-label–derived membership name.
 
-Terraform atom: AWS IAM Group Membership - adds users to an IAM group
+## Features
+
+- Manages an `aws_iam_group_membership` resource that adds one or more IAM users to a named IAM group.
+- Membership name is derived from the tf-label context (`module.this.id`), giving stable, convention-driven naming (e.g. `eg-test-thing`).
+- `enabled = false` creates zero resources and returns `null` outputs — safe to toggle a whole membership on/off.
+- Input validation: `group_name` must be non-empty and `user_names` must contain at least one user.
+- Exposes `enabled`, `group`, and `users` outputs for downstream composition.
+
+## Usage
+
+```hcl
+module "developers_membership" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-iam-group-membership-aws.git?ref=v1.0.0"
+
+  # tf-label context
+  namespace = "eg"
+  stage     = "prod"
+  name      = "developers"
+
+  # required inputs
+  group_name = "developers"
+  user_names = ["alice", "bob"]
+}
+```
 
 ## Module Documentation
 
@@ -70,3 +93,19 @@ Terraform atom: AWS IAM Group Membership - adds users to an IAM group
 | <a name="output_group"></a> [group](#output\_group) | Name of the group |
 | <a name="output_users"></a> [users](#output\_users) | List of users in the group |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Unit tests use a mock AWS provider (no real AWS calls) and assert on plan-known values (the tf-label membership name, resource count, and input pass-throughs).
+
+```bash
+# Unit tests (mocked provider, no credentials required)
+terraform init -backend=false
+terraform test -test-directory=tests/unit
+
+# via Makefile
+make test-unit
+
+# Integration tests (require real AWS credentials)
+terraform test -test-directory=tests/integration
+```
