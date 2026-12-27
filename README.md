@@ -25,7 +25,7 @@ Terraform atom that attaches a set of IAM users to an existing IAM group, with a
 
 ```hcl
 module "developers_membership" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-iam-group-membership-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-iam-group-membership-aws.git?ref=v1.1.0"
 
   # tf-label context
   namespace = "eg"
